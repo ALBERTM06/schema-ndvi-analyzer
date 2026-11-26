@@ -1,0 +1,26 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets and credentials (never commit)
+.streamlit/secrets.toml
+.env
+# Broad on purpose: blocks service-account keys. Rename legit JSON data to .geojson if needed.
+*.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Large local outputs
+*.tif
+*.tiff
+data/

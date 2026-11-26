@@ -1,0 +1,5 @@
+-r requirements.txt
+geemap>=0.34.0
+rasterio>=1.4.0
+jupyter
+pytest>=8.0
