@@ -9,7 +9,14 @@ import streamlit as st
 from matplotlib.lines import Line2D
 from streamlit_folium import st_folium
 
-from src.analysis import build_timeseries_table, classify_cell, latest_summary, merge_scenes
+from src.analysis import (
+    build_timeseries_table,
+    classify_cell,
+    is_low_confidence,
+    latest_summary,
+    longer_term_declines,
+    merge_scenes,
+)
 from src.config import (
     CHANGE_VIS_PARAMS,
     DEFAULT_MAX_CLOUD_PCT,
@@ -17,6 +24,7 @@ from src.config import (
     ESTATES,
     GRID_CELLS_PER_SIDE,
     GRID_COLORS,
+    HIGH_STRESS_PCT,
     MAX_QUERY_SPAN_DAYS,
     MIN_SCENES_PER_WINDOW,
     NDVI_VIS_PARAMS,
@@ -185,7 +193,11 @@ c1.metric(
         else None
     ),
 )
-c2.metric("Canopy Status", summary["status"])
+c2.metric(
+    f"{PRIMARY_WINDOW_DAYS}-Day Status",
+    summary["status"],
+    help=f"Based on the {PRIMARY_WINDOW_DAYS}-day change only. Longer windows are shown below.",
+)
 c3.metric("Last Clear Overpass", last_overpass)
 c4.metric("Clear Dates in Range", f"{len(display)}")
 
@@ -200,6 +212,26 @@ for col, w in zip(window_cols, DEGRADATION_WINDOWS_DAYS):
             f"Clear dates: {s['n_current']} vs {s['n_previous']} "
             f"(needs at least {MIN_SCENES_PER_WINDOW} in each)."
         ),
+    )
+
+counts = " · ".join(
+    f"{w}d: {s['n_current']} vs {s['n_previous']}" for w, s in summary["deltas"].items()
+)
+st.caption(f"Clear dates compared (recent vs prior window): {counts}")
+
+if primary["pct_change"] is not None and is_low_confidence(primary):
+    st.caption(
+        f"⚠️ Low confidence: the {PRIMARY_WINDOW_DAYS}-day change compares only "
+        f"{primary['n_current']} clear dates with {primary['n_previous']}. Treat it as indicative."
+    )
+
+declines = longer_term_declines(summary)
+if declines and summary["status"] != "High Stress":
+    st.caption(
+        "📉 Longer-term decline: " + ", ".join(declines)
+        + f" (beyond the {HIGH_STRESS_PCT:.0f}% screening threshold) while the "
+        f"{PRIMARY_WINDOW_DAYS}-day status is {summary['status']}. "
+        "Check seasonality before reading this as crop stress."
     )
 
 st.divider()

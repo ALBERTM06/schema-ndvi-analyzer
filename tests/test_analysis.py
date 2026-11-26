@@ -9,6 +9,8 @@ from src.analysis import (
     latest_summary,
     merge_scenes,
     window_stats,
+    is_low_confidence,
+    longer_term_declines,
 )
 from src.config import ESTATES, get_bbox_center
 from src.grid import build_grid
@@ -87,6 +89,21 @@ def test_latest_summary_reports_all_windows():
     assert summary["deltas"][60]["pct_change"] is None  # no data before the 60-day window
     assert summary["status"] == "High Stress"
 
+# --- confidence + longer-term decline note ---------------------------------------
+def test_is_low_confidence_flags_sparse_windows():
+    assert is_low_confidence({"n_current": 2, "n_previous": 2}) is True
+    assert is_low_confidence({"n_current": 3, "n_previous": 2}) is True
+    assert is_low_confidence({"n_current": 3, "n_previous": 3}) is False
+
+
+def test_longer_term_declines_reports_only_non_primary_windows_past_threshold():
+    summary = {"deltas": {30: {"pct_change": -20.0}, 60: {"pct_change": -5.1}, 90: {"pct_change": -15.1}}}
+    assert longer_term_declines(summary) == ["90-day -15.1%"]
+
+
+def test_longer_term_declines_ignores_missing_values():
+    summary = {"deltas": {30: {"pct_change": 4.0}, 60: {"pct_change": None}, 90: {"pct_change": -2.0}}}
+    assert longer_term_declines(summary) == []
 
 # --- status classification ------------------------------------------------------
 @pytest.mark.parametrize(

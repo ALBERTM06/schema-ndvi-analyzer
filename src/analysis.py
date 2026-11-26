@@ -10,6 +10,7 @@ from src.config import (
     GRID_WATCH_DELTA,
     HIGH_STRESS_PCT,
     LOW_NDVI_FLOOR,
+    LOW_CONFIDENCE_SCENES,
     MILD_WATCH_PCT,
     MIN_AOI_COVERAGE,
     MIN_SCENES_PER_WINDOW,
@@ -75,6 +76,18 @@ def window_stats(df: pd.DataFrame, ref_date, window_days: int) -> dict:
         "pct_change": pct_change,
     }
 
+def is_low_confidence(stats: dict) -> bool:
+    """True when either comparison window rests on very few clear dates."""
+    return min(stats["n_current"], stats["n_previous"]) < LOW_CONFIDENCE_SCENES
+
+
+def longer_term_declines(summary: dict, primary_window: int = PRIMARY_WINDOW_DAYS) -> list[str]:
+    """Labels like '90-day -15.1%' for non-primary windows at or beyond the high-stress threshold."""
+    return [
+        f"{w}-day {s['pct_change']:+.1f}%"
+        for w, s in summary["deltas"].items()
+        if w != primary_window and s["pct_change"] is not None and s["pct_change"] <= HIGH_STRESS_PCT
+    ]
 
 def classify_status(pct_change, current_mean) -> str:
     """Heuristic canopy status from the primary-window change and level."""

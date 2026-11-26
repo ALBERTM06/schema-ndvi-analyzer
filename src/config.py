@@ -17,6 +17,7 @@ MAX_QUERY_SPAN_DAYS = 365    # total fetched span (incl. lookback); protects get
 DEGRADATION_WINDOWS_DAYS = (30, 60, 90)
 PRIMARY_WINDOW_DAYS = DEGRADATION_WINDOWS_DAYS[0]   # drives status + rolling mean
 MIN_SCENES_PER_WINDOW = 2    # need this many clear dates in BOTH windows to compute a change
+LOW_CONFIDENCE_SCENES = 3    # fewer clear dates than this in either window = low-confidence change
 MILD_WATCH_PCT = -8.0        # % change vs prior window
 HIGH_STRESS_PCT = -15.0
 LOW_NDVI_FLOOR = 0.30        # window-mean NDVI below this is always "High Stress"
